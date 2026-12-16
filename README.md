@@ -20,7 +20,7 @@ Funciona en el celular y la compu, y **todos tus datos quedan en tu dispositivo*
 > Si el repositorio es público, el código lo ve cualquiera. Tus gastos no: viven solo en tu dispositivo.
 
 ## Cuando subas cambios
-Abrí `sw.js` y cambiá `const VERSION = 'korse-v3'` por `'korse-v4'` (y así sucesivamente) cada vez que subas cambios, para que los celulares reciban la versión nueva.
+Abrí `sw.js` y cambiá `const VERSION = 'korse-v4'` por `'korse-v5'` (y así sucesivamente) (y así sucesivamente) cada vez que subas cambios, para que los celulares reciban la versión nueva.
 
 ## Lectura de recibos: lo que tenés que saber
 - La primera vez descarga el lector de texto (unos 10 MB), así que **necesita internet**. Después el navegador suele guardarlo.
@@ -37,6 +37,7 @@ Abrí `sw.js` y cambiá `const VERSION = 'korse-v3'` por `'korse-v4'` (y así su
 `index.html` (la app) · `receipt.js` (lector de recibos) · `cards.js` (cierre, vencimiento y cuotas) · `statement.js` y `vendor/` (lectura de resúmenes PDF) · `sw.js` (funciona sin conexión) · `manifest.webmanifest` e íconos (instalación) · `fonts/` (tipografías DM Sans y Cardo, licencia OFL).
 
 ## Resúmenes de tarjeta en PDF
+- El lector reconoce fechas con guiones, puntos o barras (por ejemplo, `04-09-26`) y fechas bancarias abreviadas con punto (por ejemplo, `09 dic. 26`). También identifica cierre y vencimiento actual y próximos.
 - Funciona con PDF que tienen texto (los que descargás del home banking). Los escaneados o fotos no se pueden leer, y los que tienen contraseña la piden.
 - Por ahora entiende los resúmenes **Visa de Banco Provincia y Banco Ciudad**. Otros bancos o Mastercard pueden necesitar un ajuste: con un PDF de ejemplo se suman.
 - Los consumos importados se cuentan en el mes en que vence ese resumen.

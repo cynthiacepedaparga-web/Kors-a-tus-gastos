@@ -1,7 +1,7 @@
 /* Korsé · service worker. Guarda la app para usarla sin conexión. */
-const VERSION = 'korse-v3';
+const VERSION = 'korse-v4';
 const SHELL = ['./', 'index.html', 'receipt.js', 'cards.js', 'statement.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png',
-  'fonts/DMSans.woff', 'fonts/Cardo-Italic.woff', 'fonts/Cardo-Bold.woff'];
+  'fonts/DMSans.woff', 'fonts/Cardo-Italic.woff', 'fonts/Cardo-Bold.woff', 'vendor/pdf.min.mjs', 'vendor/pdf.worker.min.mjs'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

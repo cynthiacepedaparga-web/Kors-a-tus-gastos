@@ -1320,7 +1320,7 @@ function drawReviewList(){
 function drawReviewFoot(){
   const { stmt, rows } = stmtState, sel = rows.filter(r => r.selected), total = sel.reduce((a, r) => a + stmt.lines[r.i].amount, 0);
   $('impFoot').innerHTML = `<div class="imp-sum"><span class="muted">${sel.length} de ${rows.length} seleccionados</span><b class="num">${money2(total)}</b></div>
-    <div class="row"><button class="btn pink" data-act="importGo"${sel.length ? '' : ' disabled'}>Importar ${sel.length} consumo${sel.length === 1 ? '' : 's'}</button><button class="btn line" data-act="sheetClose">Cancelar</button></div>`;
+    <div class="row"><button class="btn pink" data-act="importGo"${sel.length ? '' : ' disabled'}>Importar ${sel.length} movimiento${sel.length === 1 ? '' : 's'}</button><button class="btn line" data-act="sheetClose">Cancelar</button></div>`;
 }
 function importGo(){
   const st = stmtState; if (!st) return; const { stmt, rows } = st, sel = rows.filter(r => r.selected);
@@ -1332,7 +1332,7 @@ function importGo(){
     data.transactions.push({ id: uid(), type:'expense', date: l.date, scope: r.scope, categoryId: r.categoryId, concept: l.name, payment:'Tarjeta de crédito', amount: l.amount, hasReceipt:false,
       cardId: card.id, installments: 1, fixedDue: stmt.dueDate, fixedClose: stmt.closeDate, cuota: l.cuota || null, src: srcOf(stmt, l) }); });
   data.lastCardId = card.id; data.selectedPeriod = stmt.dueDate.slice(0,7); stmtState = null; closeSheet(); ui.animateGauge = true; saveAndRender();
-  toast(sel.length + ' consumo' + (sel.length === 1 ? '' : 's') + ' importado' + (sel.length === 1 ? '' : 's') + ' · vencen el ' + fmtDM(stmt.dueDate));
+  toast(sel.length + ' movimiento' + (sel.length === 1 ? '' : 's') + ' importado' + (sel.length === 1 ? '' : 's') + ' · vencen el ' + fmtDM(stmt.dueDate));
 }
 
 /* ---------- Acciones (clics) ---------- */

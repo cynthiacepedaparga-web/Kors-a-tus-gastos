@@ -6,20 +6,21 @@
   'use strict';
   const MONTHS = { ene:1, feb:2, mar:3, abr:4, may:5, jun:6, jul:7, ago:8, sep:9, set:9, oct:10, nov:11, dic:12 };
   const AMT = /^\d{1,3}(?:\.\d{3})*,\d{2}-?$/;
-  const DATE_DOT = /^(\d{2})\.(\d{2})\.(\d{2})$/;
-  const CUOTA = /^\d{1,2}\/\d{1,2}$/;
+  const DATE_DOT = /^(\d{2})[.\-/](\d{2})[.\-/](\d{2})$/;
+  const CUOTA = /^(?:C\.?\s*)?(\d{1,2})\/(\d{1,2})$/i;
   const FEE_RE = /\b(IVA|COM\.?\s?ADM|COMISI|INTERES|IMPUEST|SELLADO|IIBB|PERCEP|DB\.?\s?RG|RG\s?\d{3,}|CARGO|MANTENIMIENTO|SEGURO)/i;
   const pad = (n) => String(n).padStart(2, '0');
 
   function parseAR(s) { const neg = /-\s*$/.test(s); const n = Number(String(s).replace(/[^\d,]/g, '').replace(',', '.')); return neg ? -n : n; }
-  function dotToISO(s) { const m = DATE_DOT.exec(s); return m ? '20' + m[3] + '-' + m[2] + '-' + m[1] : null; }
+  function dotToISO(s) { const m = DATE_DOT.exec(String(s).trim()); return m ? '20' + m[3] + '-' + m[2] + '-' + m[1] : null; }
   function textToISO(s) {
-    const m = /(\d{1,2})\s+([A-Za-zñÑ]{3})\w*\s+(\d{2,4})/.exec(String(s)); if (!m) return null;
+    // Admite abreviaturas bancarias con punto: ‘09 dic. 26’, además de ‘09 dic 26’.
+    const m = /(\d{1,2})\s+([A-Za-zñÑ]{3})\.?[A-Za-zñÑ]*\s+(\d{2,4})/i.exec(String(s)); if (!m) return null;
     const mo = MONTHS[m[2].toLowerCase()]; if (!mo) return null;
     const y = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3]);
     return y + '-' + pad(mo) + '-' + pad(Number(m[1]));
   }
-  function parseCuota(s) { const [k, n] = s.split('/').map(Number); return (n >= 1 && k >= 1 && k <= n) ? { k, n } : null; }
+  function parseCuota(s) { const m = CUOTA.exec(String(s).trim()); if (!m) return null; const k = Number(m[1]), n = Number(m[2]); return (n >= 1 && k >= 1 && k <= n) ? { k, n } : null; }
   // "PEDIDOSYA*HELADOS DANIE" -> "Pedidosya*Helados Danie"
   function prettify(s) { return String(s).toLowerCase().replace(/(^|[\s*\-\/.])([a-záéíóúñ])/g, (m, a, b) => a + b.toUpperCase()).replace(/ (De|Del|La|Las|Los|El|Y|En|Con|Por|Sa|Srl) /g, (m) => m.toLowerCase()); }
 
@@ -55,21 +56,26 @@
     }
 
     // datos del resumen
-    const cierre = /CIERRE ACTUAL:\s*(\d{1,2}\s+[A-Za-z]{3}\w*\s+\d{2,4})/i.exec(allText);
+    const cierre = /CIERRE\s+ACTUAL\s*:?\s*(\d{1,2}\s+[A-Za-zñÑ]{3}\.?[A-Za-zñÑ]*\s+\d{2,4})/i.exec(allText);
     const closeDate = cierre ? textToISO(cierre[1]) : null;
-    const isDateItem = (i) => /^\s*\d{1,2}\s+[A-Za-z]{3}\w*\s+\d{2,4}\s*$/.test(i.str) && textToISO(i.str);
-    let dueDate = null;
-    const hdr = flat.find(i => i.str.trim() === 'VENCIMIENTO');
-    if (hdr) {
-      const c = flat.filter(i => isDateItem(i) && i.y < hdr.y && hdr.y - i.y < 40 && Math.abs(i.x - hdr.x) < 80).sort((a, b) => b.y - a.y);
-      if (c[0]) dueDate = textToISO(c[0].str);
-      if (!dueDate) { const idx = flat.indexOf(hdr); const nx = flat.slice(idx + 1).find(isDateItem); if (nx) dueDate = textToISO(nx.str); }
-    }
+    const venc = /VENCIMIENTO\s+ACTUAL\s*:?\s*(\d{1,2}\s+[A-Za-zñÑ]{3}\.?[A-Za-zñÑ]*\s+\d{2,4})/i.exec(allText);
+    const currentDueDate = venc ? textToISO(venc[1]) : null;
+    const isDateItem = (i) => /^\s*\d{1,2}\s+[A-Za-zñÑ]{3}\.?[A-Za-zñÑ]*\s+\d{2,4}\s*$/i.test(i.str) && textToISO(i.str);
+    // Primero toma las etiquetas completas del resumen; el fallback por coordenadas
+    // queda para variantes de bancos que separan el rótulo y la fecha en columnas.
+    let dueDate = currentDueDate;
+    const norm = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
     const dateOnLine = (label) => {
-      const lab = flat.find(i => i.str.trim() === label); if (!lab) return null;
-      const d = flat.find(i => isDateItem(i) && Math.abs(i.y - lab.y) <= 4 && i.x > lab.r - 2); return d ? textToISO(d.str) : null;
+      const wanted = norm(label);
+      const lab = flat.find(i => norm(i.str).includes(wanted)); if (!lab) return null;
+      const d = flat.find(i => isDateItem(i) && Math.abs(i.y - lab.y) <= 5 && i.x > lab.r - 2); return d ? textToISO(d.str) : null;
     };
-    const nextClose = dateOnLine('PROXIMO CIERRE'), nextDue = dateOnLine('PROXIMO VTO.');
+    const normalizedText = norm(allText);
+    const nextDate = (label) => {
+      const re = new RegExp(label + '\\s+(\\d{1,2}\\s+(?:ENE|FEB|MAR|ABR|MAY|JUN|JUL|AGO|SEP|SET|OCT|NOV|DIC)\\s+\\d{2,4})');
+      const m = re.exec(normalizedText); return m ? textToISO(m[1]) : null;
+    };
+    const nextClose = nextDate('PROXIMO CIERRE'), nextDue = nextDate('PROXIMO VTO');
     let balance = null;
     const sl = lines.find(l => /SALDO ACTUAL/.test(l.text));
     if (sl) { const a = sl.items.filter(i => AMT.test(i.str.trim())); const p = a.find(i => pesosR !== null && Math.abs(i.r - pesosR) <= 14) || a[0]; if (p) balance = parseAR(p.str.trim()); }
