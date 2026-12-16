@@ -8,7 +8,7 @@ Funciona en el celular y la compu, y **todos tus datos quedan en tu dispositivo*
 - **Familiar y Personal separados:** cada gasto va a uno de los dos, con su propio presupuesto y sus categorías. Podés poner tu porcentaje del hogar (por ejemplo 60%) y el ahorro se calcula con tu parte.
 - **Corsé del mes:** un dibujo que se "ajusta" a medida que usás tu presupuesto variable.
 - **Tarjetas de crédito y cuotas:** cargás tus tarjetas con el **día de cierre** y el **día de vencimiento**. Cada compra entra en el resumen que corresponde (hasta el cierre, en ese resumen; después, en el siguiente) y cada cuota cae en el mes en que se paga. El Resumen muestra los **próximos vencimientos** de cada tarjeta. En Ajustes elegís si contar las compras en el mes en que se pagan o en el que las hacés.
-- **Importar el resumen de la tarjeta en PDF:** subís el PDF del banco (Visa de Banco Provincia o Banco Ciudad) y Korsé lee los consumos, las cuotas y las bonificaciones en tu dispositivo. Vos revisás, asignás cada uno a Familiar o Personal y lo importás. Respeta las fechas exactas de cierre y vencimiento del resumen, verifica que la suma coincida con el saldo y avisa si algo ya estaba cargado.
+- **Importar el resumen de la tarjeta en PDF:** subís el PDF del banco (Visa y Mastercard de Banco Ciudad, Provincia, BBVA, Galicia, Santander, Nación y otros) y Korsé lee los consumos, las cuotas y las bonificaciones en tu dispositivo. Vos revisás, asignás cada uno a Familiar o Personal y lo importás. Respeta las fechas exactas de cierre y vencimiento del resumen, verifica que la suma coincida con el saldo y avisa si algo ya estaba cargado.
 - **Presupuesto con semáforo**, ingresos del mes, meta de ahorro en dólares con proyección, categorías propias, deshacer al borrar, respaldo y exportación a CSV.
 
 ## Cómo publicarla en GitHub Pages
@@ -20,7 +20,7 @@ Funciona en el celular y la compu, y **todos tus datos quedan en tu dispositivo*
 > Si el repositorio es público, el código lo ve cualquiera. Tus gastos no: viven solo en tu dispositivo.
 
 ## Cuando subas cambios
-Abrí `sw.js` y cambiá `const VERSION = 'korse-v4'` por `'korse-v5'` (y así sucesivamente) (y así sucesivamente) cada vez que subas cambios, para que los celulares reciban la versión nueva.
+Abrí `sw.js` y cambiá `const VERSION = 'korse-v5'` por `'korse-v5'` (y así sucesivamente) (y así sucesivamente) cada vez que subas cambios, para que los celulares reciban la versión nueva.
 
 ## Lectura de recibos: lo que tenés que saber
 - La primera vez descarga el lector de texto (unos 10 MB), así que **necesita internet**. Después el navegador suele guardarlo.
